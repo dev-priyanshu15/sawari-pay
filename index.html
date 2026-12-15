@@ -84,6 +84,15 @@
           <li><span class="tick">✓</span> Days added instantly after payment</li>
         </ul>
         <div class="email" id="email"></div>
+        <div id="phoneRow" style="margin:0 0 14px;display:none">
+          <label for="phone" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px">
+            Mobile number <span style="opacity:.8">(sirf ek baar — dobara nahi poochhenge)</span>
+          </label>
+          <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit UPI number"
+            style="width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;
+            background:transparent;color:var(--fg);font-size:16px;outline:none"
+            onfocus="this.style.borderColor='var(--brand)'" onblur="this.style.borderColor='var(--line)'">
+        </div>
         <button id="pay" disabled>Loading…</button>
         <div class="trust">
           <span>🔒 100% Secure</span>
@@ -116,6 +125,22 @@
     document.getElementById("per").textContent = meta[1];
     document.getElementById("email").textContent = email ? ("Account: " + email) : "";
 
+    // Ask the mobile number only once: a valid one is remembered in this browser and prefilled next
+    // time, so Razorpay skips its "enter number" screen. The number gates nothing — the plan is
+    // credited by the paid email in create-order's notes, with a real Razorpay payment — so a wrong or
+    // missing number only means Razorpay will ask; it can never unlock a plan without paying.
+    var PHONE_KEY = "sawari_phone";
+    var phoneEl = document.getElementById("phone");
+    var phoneRow = document.getElementById("phoneRow");
+    function validPhone(p){ return /^[6-9]\d{9}$/.test(p); }
+    function savedPhone(){ try { return localStorage.getItem(PHONE_KEY) || ""; } catch(e){ return ""; } }
+    function currentPhone(){ return ((phoneEl && phoneEl.value) || "").replace(/\D/g, ""); }
+    (function(){
+      var sp = savedPhone();
+      if (validPhone(sp)) { phoneEl.value = sp; phoneRow.style.display = "none"; }
+      else { phoneRow.style.display = "block"; }
+    })();
+
     function money(p){ return "₹" + (p/100).toLocaleString("en-IN"); }
     function msg(t,cls){ msgEl.textContent = t; msgEl.className = "msg " + cls; }
 
@@ -142,10 +167,20 @@
 
     function openCheckout(){
       if(!order || !order.order_id) return;
+      var phone = currentPhone();
+      if (phoneRow.style.display !== "none" && !validPhone(phone)) {
+        msg("Sahi 10-digit mobile number daalein (6-9 se shuru).","err"); phoneEl && phoneEl.focus(); return;
+      }
+      if (validPhone(phone)) { try { localStorage.setItem(PHONE_KEY, phone); } catch(e){} }
+      // Prefill email (+ a valid number if we have one) so Razorpay opens straight to payment, UPI first.
+      var prefill = { email: order.email };
+      if (validPhone(phone)) prefill.contact = phone;
       var rzp = new Razorpay({
         key: order.key_id, order_id: order.order_id, amount: order.amount, currency: "INR",
         name: "Sawari Saathi", description: (PLAN[period]||["Plan"])[0],
-        prefill: { email: order.email }, theme: { color: "#1e5bff" },
+        prefill: prefill,
+        config: { display: { sequence: ["block.upi"], preferences: { show_default_blocks: true } } },
+        theme: { color: "#1e5bff" },
         handler: function(){
           btn.style.display="none";
           msg("Payment ho gaya ✔  Plan aapke account me jud gaya. Ab app me wapas jaayein.","ok");
