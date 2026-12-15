@@ -3,72 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sawari Saathi — Payment</title>
+<title>Sawari Saathi — Secure Checkout</title>
 <style>
   :root{
-    --bg:#f4f6fb; --card:#ffffff; --fg:#0f172a; --muted:#64748b; --line:#e2e8f0;
-    --accent:#2563eb; --accent-fg:#ffffff; --ok:#16a34a; --err:#dc2626;
-    color-scheme:light;
+    --bg:#eef2fb; --card:#ffffff; --fg:#0b1324; --muted:#64748b; --line:#e6ebf4;
+    --brand:#1e5bff; --brand2:#3f7bff; --brand-ink:#ffffff; --ok:#15a34a; --err:#dc2626;
+    --ring:rgba(30,91,255,.18); color-scheme:light;
   }
   @media (prefers-color-scheme:dark){:root{
-    --bg:#0b1220; --card:#131c2e; --fg:#e5edff; --muted:#93a4c3; --line:#243249;
-    --accent:#3b82f6; color-scheme:dark;
+    --bg:#070b16; --card:#101a2e; --fg:#eaf1ff; --muted:#8ea2c6; --line:#1e2a44;
+    --brand:#3f7bff; --brand2:#5b90ff; --ring:rgba(63,123,255,.28); color-scheme:dark;
   }}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);
-    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    min-height:100dvh;display:flex;align-items:center;justify-content:center;
-    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
-    width:100%;max-width:400px;padding:26px 22px;box-shadow:0 10px 30px rgba(2,8,23,.08)}
-  .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
-  .logo{width:38px;height:38px;border-radius:10px;background:var(--accent);color:var(--accent-fg);
-    display:grid;place-items:center;font-weight:800;font-size:18px}
-  .brand b{font-size:16px}
-  .plan{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-  .amt{font-size:40px;font-weight:800;margin:4px 0 2px}
-  .email{font-size:13px;color:var(--muted);word-break:break-all;margin-bottom:20px}
-  button{width:100%;border:0;border-radius:12px;background:var(--accent);color:var(--accent-fg);
-    font-size:17px;font-weight:700;padding:15px;cursor:pointer;min-height:52px}
-  button:disabled{opacity:.6}
-  .sec{display:flex;align-items:center;gap:6px;justify-content:center;color:var(--muted);
-    font-size:12px;margin-top:14px}
-  .msg{margin-top:16px;padding:12px;border-radius:10px;font-size:14px;text-align:center;display:none}
-  .msg.ok{display:block;background:rgba(22,163,74,.12);color:var(--ok)}
-  .msg.err{display:block;background:rgba(220,38,38,.12);color:var(--err)}
-  .skel{color:var(--muted)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:
+    radial-gradient(1200px 500px at 50% -10%, color-mix(in srgb, var(--brand) 16%, transparent), transparent),
+    var(--bg);
+    color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .wrap{width:100%;max-width:420px}
+  .brandbar{display:flex;align-items:center;gap:11px;justify-content:center;margin-bottom:16px}
+  .logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));color:var(--brand-ink);
+    font-weight:800;font-size:19px;box-shadow:0 6px 18px var(--ring)}
+  .brandbar b{font-size:17px;letter-spacing:-.01em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;
+    box-shadow:0 18px 50px rgba(8,15,40,.10)}
+  .head{padding:22px 22px 18px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+  .head .lbl{font-size:12.5px;text-transform:uppercase;letter-spacing:.09em;opacity:.9}
+  .head .plan{font-size:19px;font-weight:700;margin-top:3px}
+  .amtrow{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+  .amt{font-size:42px;font-weight:800;letter-spacing:-.02em;line-height:1}
+  .per{font-size:13px;opacity:.9}
+  .body{padding:18px 22px 22px}
+  .feats{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+  .feats li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--fg)}
+  .tick{flex:0 0 18px;width:18px;height:18px;margin-top:1px;border-radius:50%;
+    background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);
+    display:grid;place-items:center;font-size:11px;font-weight:800}
+  .email{font-size:12.5px;color:var(--muted);word-break:break-all;margin:0 0 16px;
+    padding:9px 11px;background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:9px}
+  button{width:100%;border:0;border-radius:13px;cursor:pointer;min-height:54px;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));color:var(--brand-ink);
+    font-size:17px;font-weight:700;letter-spacing:.01em;box-shadow:0 10px 24px var(--ring);
+    transition:transform .06s ease, filter .15s ease}
+  button:active{transform:translateY(1px)}
+  button:disabled{filter:grayscale(.3) opacity(.65);cursor:default;box-shadow:none}
+  .trust{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;
+    margin-top:15px;color:var(--muted);font-size:12px}
+  .trust span{display:inline-flex;align-items:center;gap:5px}
+  .pay-methods{margin-top:10px;text-align:center;color:var(--muted);font-size:11.5px;letter-spacing:.02em}
+  .msg{margin-top:14px;padding:12px 14px;border-radius:11px;font-size:13.5px;text-align:center;display:none}
+  .msg.ok{display:block;background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok);font-weight:600}
+  .msg.err{display:block;background:color-mix(in srgb,var(--err) 12%,transparent);color:var(--err)}
+  .foot{text-align:center;color:var(--muted);font-size:11.5px;margin-top:16px;line-height:1.5}
+  .spin{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);
+    border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;vertical-align:middle}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .skel{color:#fff;opacity:.55}
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="brand"><div class="logo">S</div><b>Sawari Saathi</b></div>
-    <div class="plan" id="plan">Plan</div>
-    <div class="amt" id="amt"><span class="skel">…</span></div>
-    <div class="email" id="email"></div>
-    <button id="pay" disabled>Loading…</button>
-    <div class="sec">🔒 Secure payment · Razorpay (UPI / QR / Card)</div>
-    <div class="msg" id="msg"></div>
+  <div class="wrap">
+    <div class="brandbar"><div class="logo">S</div><b>Sawari Saathi</b></div>
+
+    <div class="card">
+      <div class="head">
+        <div class="lbl">You're paying for</div>
+        <div class="plan" id="plan">Plan</div>
+        <div class="amtrow">
+          <div class="amt" id="amt"><span class="skel">₹—</span></div>
+          <div class="per" id="per"></div>
+        </div>
+      </div>
+
+      <div class="body">
+        <ul class="feats">
+          <li><span class="tick">✓</span> Rides auto-accept — fastest tap, no delay</li>
+          <li><span class="tick">✓</span> Your rules: fare, distance &amp; destination filters</li>
+          <li><span class="tick">✓</span> Days added instantly after payment</li>
+        </ul>
+        <div class="email" id="email"></div>
+        <button id="pay" disabled>Loading…</button>
+        <div class="trust">
+          <span>🔒 100% Secure</span>
+          <span>⚡ Powered by Razorpay</span>
+        </div>
+        <div class="pay-methods">UPI · Google Pay · PhonePe · Paytm · Card · NetBanking</div>
+        <div class="msg" id="msg"></div>
+      </div>
+    </div>
+
+    <div class="foot">
+      Paisa kata aur plan nahi juda? App me <b>Help</b> me order number ke saath likhein.<br>
+      Money settles securely to Sawari Saathi via Razorpay.
+    </div>
   </div>
 
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script>
     var ANON = "sb_publishable_VrV38go_UqTqOjLscKM2CA_aIZe-uor";
+    var base = "https://romqiaicknmoibyisuek.supabase.co/functions/v1";
     var q = new URLSearchParams(location.search);
     var email = (q.get("email") || "").toLowerCase();
     var period = q.get("period") || "";
-    var PLAN = {DAY:"1 Day plan", WEEK:"1 Week plan", MONTH:"1 Month plan", YEAR:"1 Year plan"};
-    var base = "https://romqiaicknmoibyisuek.supabase.co/functions/v1";
+    var PLAN = {DAY:["1 Day Plan","per day"], WEEK:["1 Week Plan","for 7 days"], MONTH:["1 Month Plan","for 30 days"], YEAR:["1 Year Plan","for 365 days"]};
     var order = null;
     var btn = document.getElementById("pay");
     var msgEl = document.getElementById("msg");
-    document.getElementById("plan").textContent = PLAN[period] || "Plan";
-    document.getElementById("email").textContent = email ? ("For " + email) : "";
+    var meta = PLAN[period] || ["Plan",""];
+    document.getElementById("plan").textContent = meta[0];
+    document.getElementById("per").textContent = meta[1];
+    document.getElementById("email").textContent = email ? ("Account: " + email) : "";
 
-    function money(p){ return "\u20b9" + (p/100).toLocaleString("en-IN"); }
+    function money(p){ return "₹" + (p/100).toLocaleString("en-IN"); }
     function msg(t,cls){ msgEl.textContent = t; msgEl.className = "msg " + cls; }
 
     async function loadOrder(){
-      if(!email || !PLAN[period]){ btn.textContent="Invalid link"; msg("Open this from the app.","err"); return; }
+      if(!email || !PLAN[period]){ btn.textContent="Invalid link"; btn.disabled=true; msg("Is link ko app ke andar se kholein.","err"); return; }
+      btn.disabled = true; btn.textContent = "Loading…";
       try{
         var r = await fetch(base + "/create-order", {
           method:"POST",
@@ -78,38 +131,31 @@
         order = await r.json();
         if(!r.ok || !order.order_id){ throw new Error("order failed"); }
         document.getElementById("amt").textContent = money(order.amount);
-        btn.textContent = "Pay " + money(order.amount);
+        btn.textContent = "Pay " + money(order.amount) + " securely";
         btn.disabled = false;
+        btn.onclick = openCheckout;
       }catch(e){
-        btn.textContent = "Try again";
-        btn.disabled = false;
-        btn.onclick = loadOrder;
-        msg("Could not start payment. Check internet and try again.","err");
+        btn.textContent = "Retry"; btn.disabled = false; btn.onclick = loadOrder;
+        msg("Payment shuru nahi hui. Internet check karke dobara try karein.","err");
       }
     }
 
     function openCheckout(){
       if(!order || !order.order_id) return;
       var rzp = new Razorpay({
-        key: order.key_id,
-        order_id: order.order_id,
-        amount: order.amount,
-        currency: "INR",
-        name: "Sawari Saathi",
-        description: (PLAN[period] || "Plan"),
-        prefill: { email: order.email },
-        theme: { color: "#2563eb" },
-        handler: function(resp){
-          btn.style.display = "none";
-          msg("Payment done \u2714  Plan added. Aap app me wapas jaa sakte hain.","ok");
+        key: order.key_id, order_id: order.order_id, amount: order.amount, currency: "INR",
+        name: "Sawari Saathi", description: (PLAN[period]||["Plan"])[0],
+        prefill: { email: order.email }, theme: { color: "#1e5bff" },
+        handler: function(){
+          btn.style.display="none";
+          msg("Payment ho gaya ✔  Plan aapke account me jud gaya. Ab app me wapas jaayein.","ok");
         },
-        modal: { ondismiss: function(){ /* user closed; stay on page */ } }
+        modal: { ondismiss: function(){} }
       });
-      rzp.on("payment.failed", function(){ msg("Payment failed or cancelled. Try again.","err"); });
+      rzp.on("payment.failed", function(){ msg("Payment fail ya cancel ho gaya. Dobara try karein.","err"); });
       rzp.open();
     }
 
-    btn.onclick = openCheckout;
     loadOrder();
   </script>
 </body>
