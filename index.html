@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sawari Saathi — Payment</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --fg:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --accent:#2563eb; --accent-fg:#ffffff; --ok:#16a34a; --err:#dc2626;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0b1220; --card:#131c2e; --fg:#e5edff; --muted:#93a4c3; --line:#243249;
+    --accent:#3b82f6; color-scheme:dark;
+  }}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    min-height:100dvh;display:flex;align-items:center;justify-content:center;
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    width:100%;max-width:400px;padding:26px 22px;box-shadow:0 10px 30px rgba(2,8,23,.08)}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .logo{width:38px;height:38px;border-radius:10px;background:var(--accent);color:var(--accent-fg);
+    display:grid;place-items:center;font-weight:800;font-size:18px}
+  .brand b{font-size:16px}
+  .plan{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .amt{font-size:40px;font-weight:800;margin:4px 0 2px}
+  .email{font-size:13px;color:var(--muted);word-break:break-all;margin-bottom:20px}
+  button{width:100%;border:0;border-radius:12px;background:var(--accent);color:var(--accent-fg);
+    font-size:17px;font-weight:700;padding:15px;cursor:pointer;min-height:52px}
+  button:disabled{opacity:.6}
+  .sec{display:flex;align-items:center;gap:6px;justify-content:center;color:var(--muted);
+    font-size:12px;margin-top:14px}
+  .msg{margin-top:16px;padding:12px;border-radius:10px;font-size:14px;text-align:center;display:none}
+  .msg.ok{display:block;background:rgba(22,163,74,.12);color:var(--ok)}
+  .msg.err{display:block;background:rgba(220,38,38,.12);color:var(--err)}
+  .skel{color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand"><div class="logo">S</div><b>Sawari Saathi</b></div>
+    <div class="plan" id="plan">Plan</div>
+    <div class="amt" id="amt"><span class="skel">…</span></div>
+    <div class="email" id="email"></div>
+    <button id="pay" disabled>Loading…</button>
+    <div class="sec">🔒 Secure payment · Razorpay (UPI / QR / Card)</div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    var ANON = "sb_publishable_VrV38go_UqTqOjLscKM2CA_aIZe-uor";
+    var q = new URLSearchParams(location.search);
+    var email = (q.get("email") || "").toLowerCase();
+    var period = q.get("period") || "";
+    var PLAN = {DAY:"1 Day plan", WEEK:"1 Week plan", MONTH:"1 Month plan", YEAR:"1 Year plan"};
+    var base = "https://romqiaicknmoibyisuek.supabase.co/functions/v1";
+    var order = null;
+    var btn = document.getElementById("pay");
+    var msgEl = document.getElementById("msg");
+    document.getElementById("plan").textContent = PLAN[period] || "Plan";
+    document.getElementById("email").textContent = email ? ("For " + email) : "";
+
+    function money(p){ return "\u20b9" + (p/100).toLocaleString("en-IN"); }
+    function msg(t,cls){ msgEl.textContent = t; msgEl.className = "msg " + cls; }
+
+    async function loadOrder(){
+      if(!email || !PLAN[period]){ btn.textContent="Invalid link"; msg("Open this from the app.","err"); return; }
+      try{
+        var r = await fetch(base + "/create-order", {
+          method:"POST",
+          headers:{ "content-type":"application/json", "apikey":ANON, "authorization":"Bearer "+ANON },
+          body: JSON.stringify({ email: email, period: period })
+        });
+        order = await r.json();
+        if(!r.ok || !order.order_id){ throw new Error("order failed"); }
+        document.getElementById("amt").textContent = money(order.amount);
+        btn.textContent = "Pay " + money(order.amount);
+        btn.disabled = false;
+      }catch(e){
+        btn.textContent = "Try again";
+        btn.disabled = false;
+        btn.onclick = loadOrder;
+        msg("Could not start payment. Check internet and try again.","err");
+      }
+    }
+
+    function openCheckout(){
+      if(!order || !order.order_id) return;
+      var rzp = new Razorpay({
+        key: order.key_id,
+        order_id: order.order_id,
+        amount: order.amount,
+        currency: "INR",
+        name: "Sawari Saathi",
+        description: (PLAN[period] || "Plan"),
+        prefill: { email: order.email },
+        theme: { color: "#2563eb" },
+        handler: function(resp){
+          btn.style.display = "none";
+          msg("Payment done \u2714  Plan added. Aap app me wapas jaa sakte hain.","ok");
+        },
+        modal: { ondismiss: function(){ /* user closed; stay on page */ } }
+      });
+      rzp.on("payment.failed", function(){ msg("Payment failed or cancelled. Try again.","err"); });
+      rzp.open();
+    }
+
+    btn.onclick = openCheckout;
+    loadOrder();
+  </script>
+</body>
+</html>
