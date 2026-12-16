@@ -5,6 +5,15 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sawari Saathi — Secure Checkout</title>
+<script>
+  // Razorpay Checkout only runs on a domain registered in the Razorpay dashboard. The GitHub Pages
+  // origin (dev-priyanshu15.github.io) is approved; sawari-pay.vercel.app is not yet. So if the page
+  // is opened on vercel.app, bounce to the approved GitHub Pages origin (same page, same params) so
+  // the payment isn't blocked. Once vercel.app is approved in Razorpay, delete this block.
+  if (/\.vercel\.app$/i.test(location.hostname)) {
+    location.replace("https://dev-priyanshu15.github.io/sawari-pay/" + location.search + location.hash);
+  }
+</script>
 <style>
   :root{
     --bg:#eef2fb; --card:#ffffff; --fg:#0b1324; --muted:#64748b; --line:#e6ebf4;
