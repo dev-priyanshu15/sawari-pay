@@ -175,7 +175,15 @@
         key: keyId, order_id: orderId, amount: amount, currency: "INR",
         name: "Sawari Saathi", description: (PLAN[period]||["Plan"])[0],
         prefill: prefill,
-        config: { display: { sequence: ["block.upi"], preferences: { show_default_blocks: true } } },
+        config: { display: {
+          // Surface a one-tap PhonePe option first (it doesn't block when an accessibility
+          // service is on); every other method still shows below via show_default_blocks.
+          blocks: {
+            phonepe: { name: "Recommended \u2014 PhonePe", instruments: [ { method: "upi", flows: ["intent"], apps: ["phonepe"] } ] }
+          },
+          sequence: ["block.phonepe", "block.upi"],
+          preferences: { show_default_blocks: true }
+        } },
         theme: { color: "#1e5bff" },
         handler: function(){
           btn.style.display="none";
