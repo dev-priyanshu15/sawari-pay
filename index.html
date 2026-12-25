@@ -98,13 +98,13 @@
             background:transparent;color:var(--fg);font-size:16px;outline:none"
             onfocus="this.style.borderColor='var(--brand)'" onblur="this.style.borderColor='var(--line)'">
         </div>
-        <div class="tip">💡 <b>PhonePe</b> se pay karein — sabse aasan chalta hai. Agar Google Pay payment rok de, to PhonePe chunein.</div>
+        <div class="tip">💡 <b>PhonePe</b> se pay karein — accessibility on rehte hue bhi aaram se chalta hai.</div>
         <button id="pay" disabled>Loading…</button>
         <div class="trust">
           <span>🔒 100% Secure</span>
           <span>⚡ Powered by Razorpay</span>
         </div>
-        <div class="pay-methods">UPI · PhonePe · Google Pay · Paytm · Card · NetBanking</div>
+        <div class="pay-methods">PhonePe (UPI) · Wallet · Card · NetBanking</div>
         <div class="msg" id="msg"></div>
       </div>
     </div>
@@ -112,6 +112,12 @@
     <div class="foot">
       Paisa kata aur plan nahi juda? App me <b>Help</b> me order number ke saath likhein.<br>
       Money settles securely to Sawari Saathi via Razorpay.
+      <div style="margin-top:10px">
+        <a href="/terms.html" style="color:inherit;margin:0 6px">Terms</a>·
+        <a href="/privacy.html" style="color:inherit;margin:0 6px">Privacy</a>·
+        <a href="/refund.html" style="color:inherit;margin:0 6px">Refund</a>·
+        <a href="/contact.html" style="color:inherit;margin:0 6px">Contact</a>
+      </div>
     </div>
   </div>
 
@@ -176,13 +182,14 @@
         name: "Sawari Saathi", description: (PLAN[period]||["Plan"])[0],
         prefill: prefill,
         config: { display: {
-          // Surface a one-tap PhonePe option first (it doesn't block when an accessibility
-          // service is on); every other method still shows below via show_default_blocks.
+          // Hide only Google Pay: it blocks the payment when an accessibility service is on.
+          // Everything else stays — PhonePe & Paytm (UPI intent), plus Card / NetBanking / Wallet.
           blocks: {
-            phonepe: { name: "Recommended \u2014 PhonePe", instruments: [ { method: "upi", flows: ["intent"], apps: ["phonepe"] } ] }
+            upi: { name: "UPI (PhonePe / Paytm)", instruments: [ { method: "upi", flows: ["intent"], apps: ["phonepe", "paytm"] } ] },
+            other: { name: "Card / NetBanking / Wallet", instruments: [ { method: "card" }, { method: "netbanking" }, { method: "wallet" } ] }
           },
-          sequence: ["block.phonepe", "block.upi"],
-          preferences: { show_default_blocks: true }
+          sequence: ["block.upi", "block.other"],
+          preferences: { show_default_blocks: false }
         } },
         theme: { color: "#1e5bff" },
         handler: function(){
