@@ -182,10 +182,10 @@
         name: "Sawari Saathi", description: (PLAN[period]||["Plan"])[0],
         prefill: prefill,
         config: { display: {
-          // Hide only Google Pay: it blocks the payment when an accessibility service is on.
-          // Everything else stays — PhonePe & Paytm (UPI intent), plus Card / NetBanking / Wallet.
+          // No Google Pay button (it blocks the payment when an accessibility service is on).
+          // PhonePe & Paytm as intent buttons, plus a QR so any other UPI app can scan & pay.
           blocks: {
-            upi: { name: "UPI (PhonePe / Paytm)", instruments: [ { method: "upi", flows: ["intent"], apps: ["phonepe", "paytm"] } ] },
+            upi: { name: "UPI — PhonePe / Paytm / scan any app", instruments: [ { method: "upi", flows: ["intent", "qr"], apps: ["phonepe", "paytm"] } ] },
             other: { name: "Card / NetBanking / Wallet", instruments: [ { method: "card" }, { method: "netbanking" }, { method: "wallet" } ] }
           },
           sequence: ["block.upi", "block.other"],
