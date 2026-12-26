@@ -5,121 +5,155 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sawari Saathi — Secure Checkout</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#FF7A1A">
 <style>
-  :root{
-    --bg:#eef2fb; --card:#ffffff; --fg:#0b1324; --muted:#64748b; --line:#e6ebf4;
-    --brand:#1e5bff; --brand2:#3f7bff; --brand-ink:#ffffff; --ok:#15a34a; --err:#dc2626;
-    --ring:rgba(30,91,255,.18); color-scheme:light;
-  }
-  @media (prefers-color-scheme:dark){:root{
-    --bg:#070b16; --card:#101a2e; --fg:#eaf1ff; --muted:#8ea2c6; --line:#1e2a44;
-    --brand:#3f7bff; --brand2:#5b90ff; --ring:rgba(63,123,255,.28); color-scheme:dark;
-  }}
+  @font-face{font-family:"Anek Latin";src:url(assets/fonts/anek-latin.woff2) format("woff2");font-weight:100 800;font-stretch:75% 125%;font-display:swap}
+  @font-face{font-family:"Anek Latin";src:url(assets/fonts/anek-latin-ext.woff2) format("woff2");font-weight:100 800;font-stretch:75% 125%;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20C0}
+  :root{color-scheme:light}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:
-    radial-gradient(1200px 500px at 50% -10%, color-mix(in srgb, var(--brand) 16%, transparent), transparent),
-    var(--bg);
-    color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
-    min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-  .wrap{width:100%;max-width:420px}
-  .brandbar{display:flex;align-items:center;gap:11px;justify-content:center;margin-bottom:16px}
-  .logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
-    background:linear-gradient(135deg,var(--brand),var(--brand2));color:var(--brand-ink);
-    font-weight:800;font-size:19px;box-shadow:0 6px 18px var(--ring)}
-  .brandbar b{font-size:17px;letter-spacing:-.01em}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;
-    box-shadow:0 18px 50px rgba(8,15,40,.10)}
-  .head{padding:22px 22px 18px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
-  .head .lbl{font-size:12.5px;text-transform:uppercase;letter-spacing:.09em;opacity:.9}
-  .head .plan{font-size:19px;font-weight:700;margin-top:3px}
-  .amtrow{display:flex;align-items:baseline;gap:8px;margin-top:12px}
-  .amt{font-size:42px;font-weight:800;letter-spacing:-.02em;line-height:1}
-  .per{font-size:13px;opacity:.9}
-  .body{padding:18px 22px 22px}
-  .feats{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
-  .feats li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--fg)}
-  .tick{flex:0 0 18px;width:18px;height:18px;margin-top:1px;border-radius:50%;
-    background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);
-    display:grid;place-items:center;font-size:11px;font-weight:800}
-  .email{font-size:12.5px;color:var(--muted);word-break:break-all;margin:0 0 16px;
-    padding:9px 11px;background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:9px}
-  button{width:100%;border:0;border-radius:13px;cursor:pointer;min-height:54px;
-    background:linear-gradient(135deg,var(--brand),var(--brand2));color:var(--brand-ink);
-    font-size:17px;font-weight:700;letter-spacing:.01em;box-shadow:0 10px 24px var(--ring);
-    transition:transform .06s ease, filter .15s ease}
-  button:active{transform:translateY(1px)}
-  button:disabled{filter:grayscale(.3) opacity(.65);cursor:default;box-shadow:none}
-  .trust{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;
-    margin-top:15px;color:var(--muted);font-size:12px}
+  html{overflow-x:clip}
+  body{margin:0;background:#EFF1F4;color:#0F0D0C;
+    font-family:"Anek Latin",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:16px;line-height:1.5;
+    min-height:100dvh;display:flex;flex-direction:column}
+  a{color:#4A4541;text-decoration:none;font-weight:600}
+  a:hover{color:#FF7A1A}
+  button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #1F5FE0;outline-offset:3px}
+
+  /* Brand header — same bar as sawarisaathi.in */
+  .site-head{position:sticky;top:0;z-index:5;background:#FF7A1A;border-bottom:2px solid #0F0D0C}
+  .site-head .inner{max-width:1240px;margin:0 auto;padding:11px clamp(16px,4vw,40px);
+    display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#0F0D0C;font-weight:800;font-size:20px;line-height:1.1}
+  .brand:hover{color:#0F0D0C}
+  .brand img{width:40px;height:40px;display:block}
+  .secure-pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+    font-size:13px;font-weight:700;color:#0F0D0C;background:#FFFFFF;border:2px solid #0F0D0C;border-radius:999px;padding:5px 12px}
+
+  /* Main — centered checkout on both mobile and desktop */
+  main{flex:1;display:flex;align-items:center;justify-content:center;
+    padding:clamp(24px,5vw,56px) max(16px,env(safe-area-inset-right)) clamp(24px,5vw,56px) max(16px,env(safe-area-inset-left))}
+  .wrap{width:100%;max-width:440px}
+
+  /* Checkout card — neo-brutalist, brand-matched */
+  .card{background:#FFFFFF;border:2px solid #0F0D0C;border-radius:24px;overflow:hidden;box-shadow:6px 6px 0 #0F0D0C}
+  .head{padding:24px 24px 20px;background:#FF7A1A;color:#0F0D0C;border-bottom:2px solid #0F0D0C}
+  .head .lbl{font-size:13px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;opacity:.85}
+  .head .plan{font-size:26px;font-weight:800;font-stretch:88%;letter-spacing:-.015em;margin-top:4px}
+  .amtrow{display:flex;align-items:baseline;gap:9px;margin-top:14px}
+  .amt{font-size:54px;font-weight:800;font-stretch:85%;letter-spacing:-.03em;line-height:.95}
+  .per{font-size:15px;font-weight:600;opacity:.9}
+  .body{padding:20px 24px 24px}
+  .feats{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:11px}
+  .feats li{display:flex;gap:11px;align-items:flex-start;font-size:15px;font-weight:500;color:#2A2622}
+  .tick{flex:0 0 20px;width:20px;height:20px;margin-top:1px;border-radius:50%;
+    background:#34C77B;color:#0F0D0C;display:grid;place-items:center;font-size:12px;font-weight:800}
+  .email{font-size:13px;color:#4A4541;word-break:break-all;margin:0 0 16px;
+    padding:10px 12px;background:#F2F3F6;border-radius:10px}
+  .phonelbl{display:block;font-size:13px;font-weight:600;color:#4A4541;margin-bottom:7px}
+  .phonelbl span{opacity:.8;font-weight:500}
+  #phone{width:100%;padding:14px 15px;border:2px solid #D9DCE1;border-radius:12px;
+    background:#FFFFFF;color:#0F0D0C;font:inherit;font-size:16px;font-weight:600;outline:none;transition:border-color .15s}
+  #phone:focus{border-color:#FF7A1A}
+  .tip{margin:0 0 16px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.5;font-weight:500;
+    background:#FFF1E6;color:#0F0D0C;border:2px solid #FFB27A}
+  .tip b{font-weight:800}
+  button#pay{width:100%;border:0;border-radius:12px;cursor:pointer;min-height:56px;
+    background:#0F0D0C;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700;letter-spacing:.01em;
+    transition:background-color .15s, color .15s, transform .06s ease}
+  button#pay:hover{color:#FFB27A}
+  button#pay:active{transform:translateY(1px)}
+  button#pay:disabled{background:#B9BEC7;color:#6B6F77;cursor:default}
+  .trust{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;align-items:center;
+    margin-top:16px;color:#4A4541;font-size:13px;font-weight:600}
   .trust span{display:inline-flex;align-items:center;gap:5px}
-  .pay-methods{margin-top:10px;text-align:center;color:var(--muted);font-size:11.5px;letter-spacing:.02em}
-  .tip{margin:0 0 14px;padding:11px 13px;border-radius:11px;font-size:13px;line-height:1.5;
-    background:color-mix(in srgb,var(--brand) 9%,transparent);color:var(--fg);
-    border:1px solid color-mix(in srgb,var(--brand) 22%,transparent)}
-  .tip b{color:var(--brand)}
-  .msg{margin-top:14px;padding:12px 14px;border-radius:11px;font-size:13.5px;text-align:center;display:none}
-  .msg.ok{display:block;background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok);font-weight:600}
-  .msg.err{display:block;background:color-mix(in srgb,var(--err) 12%,transparent);color:var(--err)}
-  .foot{text-align:center;color:var(--muted);font-size:11.5px;margin-top:16px;line-height:1.5}
+  .pay-methods{margin-top:10px;text-align:center;color:#6B6F77;font-size:12.5px;font-weight:500;letter-spacing:.02em}
+  .msg{margin-top:16px;padding:13px 15px;border-radius:12px;font-size:14.5px;font-weight:600;text-align:center;display:none;border:2px solid transparent}
+  .msg.ok{display:block;background:#E7F8EF;color:#0B7A3B;border-color:#34C77B}
+  .msg.err{display:block;background:#FDEBEB;color:#C0362C;border-color:#F0A9A3}
+  .foot{text-align:center;color:#6B6F77;font-size:12.5px;font-weight:500;margin-top:18px;line-height:1.55}
+  .foot b{color:#0F0D0C;font-weight:700}
+  .foot a{margin:0 6px}
+  .skel{opacity:.55}
   .spin{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);
     border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;vertical-align:middle}
   @keyframes s{to{transform:rotate(360deg)}}
-  .skel{color:#fff;opacity:.55}
+
+  /* Dark footer — same family as the site footer */
+  .site-foot{background:#0F0D0C;color:#C9C4BF;font-size:13px;line-height:1.55}
+  .site-foot .inner{max-width:1240px;margin:0 auto;padding:22px clamp(16px,4vw,40px);
+    display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+  .site-foot nav{display:flex;flex-wrap:wrap;gap:2px 20px;font-weight:600}
+  .site-foot a{color:#FFFFFF}
+  .site-foot a:hover{color:#FF9445}
+  .site-foot .copy{color:#C9C4BF;max-width:44em}
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="brandbar"><div class="logo">S</div><b>Sawari Saathi</b></div>
+  <header class="site-head">
+    <div class="inner">
+      <a class="brand" href="https://sawarisaathi.in/"><img src="assets/logo.svg" alt="">Sawari Saathi</a>
+      <span class="secure-pill">🔒 Secure Checkout</span>
+    </div>
+  </header>
 
-    <div class="card">
-      <div class="head">
-        <div class="lbl">You're paying for</div>
-        <div class="plan" id="plan">Plan</div>
-        <div class="amtrow">
-          <div class="amt" id="amt"><span class="skel">₹—</span></div>
-          <div class="per" id="per"></div>
+  <main>
+    <div class="wrap">
+      <div class="card">
+        <div class="head">
+          <div class="lbl">You're paying for</div>
+          <div class="plan" id="plan">Plan</div>
+          <div class="amtrow">
+            <div class="amt" id="amt"><span class="skel">₹—</span></div>
+            <div class="per" id="per"></div>
+          </div>
+        </div>
+
+        <div class="body">
+          <ul class="feats">
+            <li><span class="tick">✓</span> Rides auto-accept — fastest tap, no delay</li>
+            <li><span class="tick">✓</span> Your rules: fare, distance &amp; destination filters</li>
+            <li><span class="tick">✓</span> Days added instantly after payment</li>
+          </ul>
+          <div class="email" id="email"></div>
+          <div id="phoneRow" style="margin:0 0 16px;display:none">
+            <label for="phone" class="phonelbl">
+              Mobile number <span>(sirf ek baar — dobara nahi poochhenge)</span>
+            </label>
+            <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit UPI number">
+          </div>
+          <div class="tip">💡 <b>UPI ID</b> daal kar pay karein — GPay/PhonePe/Paytm me <b>request approve</b> ho jayegi, accessibility on rehte hue bhi. Ya PhonePe/Paytm button se seedhा pay karein.</div>
+          <button id="pay" disabled>Loading…</button>
+          <div class="trust">
+            <span>🔒 100% Secure</span>
+            <span>⚡ Powered by Razorpay</span>
+          </div>
+          <div class="pay-methods">UPI ID · PhonePe · Paytm · Wallet · Card · NetBanking</div>
+          <div class="msg" id="msg"></div>
         </div>
       </div>
 
-      <div class="body">
-        <ul class="feats">
-          <li><span class="tick">✓</span> Rides auto-accept — fastest tap, no delay</li>
-          <li><span class="tick">✓</span> Your rules: fare, distance &amp; destination filters</li>
-          <li><span class="tick">✓</span> Days added instantly after payment</li>
-        </ul>
-        <div class="email" id="email"></div>
-        <div id="phoneRow" style="margin:0 0 14px;display:none">
-          <label for="phone" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px">
-            Mobile number <span style="opacity:.8">(sirf ek baar — dobara nahi poochhenge)</span>
-          </label>
-          <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit UPI number"
-            style="width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;
-            background:transparent;color:var(--fg);font-size:16px;outline:none"
-            onfocus="this.style.borderColor='var(--brand)'" onblur="this.style.borderColor='var(--line)'">
-        </div>
-        <div class="tip">💡 <b>PhonePe</b> se pay karein — accessibility on rehte hue bhi aaram se chalta hai.</div>
-        <button id="pay" disabled>Loading…</button>
-        <div class="trust">
-          <span>🔒 100% Secure</span>
-          <span>⚡ Powered by Razorpay</span>
-        </div>
-        <div class="pay-methods">PhonePe (UPI) · Wallet · Card · NetBanking</div>
-        <div class="msg" id="msg"></div>
+      <div class="foot">
+        Paisa kata aur plan nahi juda? App me <b>Help</b> me order number ke saath likhein.<br>
+        Money settles securely to Sawari Saathi via Razorpay.
       </div>
     </div>
+  </main>
 
-    <div class="foot">
-      Paisa kata aur plan nahi juda? App me <b>Help</b> me order number ke saath likhein.<br>
-      Money settles securely to Sawari Saathi via Razorpay.
-      <div style="margin-top:10px">
-        <a href="/terms.html" style="color:inherit;margin:0 6px">Terms</a>·
-        <a href="/privacy.html" style="color:inherit;margin:0 6px">Privacy</a>·
-        <a href="/refund.html" style="color:inherit;margin:0 6px">Refund</a>·
-        <a href="/contact.html" style="color:inherit;margin:0 6px">Contact</a>
-      </div>
+  <footer class="site-foot">
+    <div class="inner">
+      <nav>
+        <a href="/terms.html">Terms</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/refund.html">Refund</a>
+        <a href="/contact.html">Contact</a>
+      </nav>
+      <div class="copy">© 2026 Sawari Saathi · Ranchi, Jharkhand · UDYAM-JH-20-0154309</div>
     </div>
-  </div>
+  </footer>
 
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script>
@@ -182,16 +216,20 @@
         name: "Sawari Saathi", description: (PLAN[period]||["Plan"])[0],
         prefill: prefill,
         config: { display: {
-          // No Google Pay button (it blocks the payment when an accessibility service is on).
-          // PhonePe & Paytm as intent buttons, plus a QR so any other UPI app can scan & pay.
+          // UPI Collect first: the driver enters their UPI ID and approves a pending request INSIDE
+          // their own UPI app (GPay / PhonePe / Paytm). No app is launched to pay, so GPay's
+          // "turn off accessibility for unverified apps" block — which fires on an intent (app-button)
+          // payment — is avoided. PhonePe & Paytm intent buttons stay as a one-tap option (they are
+          // not blocked); the Google Pay button is still left out (it is the one that blocks on intent,
+          // so GPay users pay through the UPI-ID / collect path instead).
           blocks: {
-            upi: { name: "UPI — PhonePe / Paytm / scan any app", instruments: [ { method: "upi", flows: ["intent", "qr"], apps: ["phonepe", "paytm"] } ] },
+            upi: { name: "UPI — ID se pay, ya PhonePe / Paytm", instruments: [ { method: "upi", flows: ["collect", "intent"], apps: ["phonepe", "paytm"] } ] },
             other: { name: "Card / NetBanking / Wallet", instruments: [ { method: "card" }, { method: "netbanking" }, { method: "wallet" } ] }
           },
           sequence: ["block.upi", "block.other"],
           preferences: { show_default_blocks: false }
         } },
-        theme: { color: "#1e5bff" },
+        theme: { color: "#FF7A1A" },
         handler: function(){
           btn.style.display="none";
           msg("Payment ho gaya ✔  Plan aapke account me jud gaya. Ab app me wapas jaayein.","ok");
