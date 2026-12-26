@@ -220,11 +220,12 @@
           // their own UPI app (GPay / PhonePe / Paytm). No app is launched to pay, so GPay's
           // "turn off accessibility for unverified apps" block — which fires on an intent (app-button)
           // payment — is avoided. PhonePe & Paytm intent buttons stay as a one-tap option (they are
-          // not blocked). GPay intent button is added on a TRIAL basis to see if it still blocks;
-          // collect stays listed first so the UPI-ID path is the default. Remove "google_pay" from
-          // apps[] below if the GPay button still triggers the accessibility block.
+          // not blocked). GPay intent button was TRIED and still triggered the accessibility block
+          // (confirmed on a real phone), so it is left out — the block is merchant-recognition, not
+          // intent-vs-collect. GPay users pay via the UPI-ID / collect path. A truly working GPay
+          // button needs a verified-merchant gateway (PhonePe PG), not a Razorpay app list.
           blocks: {
-            upi: { name: "UPI — ID se pay, ya GPay / PhonePe / Paytm", instruments: [ { method: "upi", flows: ["collect", "intent"], apps: ["google_pay", "phonepe", "paytm"] } ] },
+            upi: { name: "UPI — ID se pay, ya PhonePe / Paytm", instruments: [ { method: "upi", flows: ["collect", "intent"], apps: ["phonepe", "paytm"] } ] },
             other: { name: "Card / NetBanking / Wallet", instruments: [ { method: "card" }, { method: "netbanking" }, { method: "wallet" } ] }
           },
           sequence: ["block.upi", "block.other"],
